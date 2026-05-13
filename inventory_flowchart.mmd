@@ -1,0 +1,169 @@
+flowchart TD
+    A[System Start] --> B[User Login]
+    B --> C{Authentication}
+    C -->|Invalid| D[Login Failed]
+    C -->|Valid| E{Role Check}
+    D --> B
+    
+    E -->|Inventory Officer| F[Inventory Dashboard]
+    E -->|Dispatch Officer| G[Dispatch Dashboard]
+    E -->|Collection Officer| H[Collection Dashboard]
+    
+    %% Inventory Officer Workflow
+    F --> I[View Current Stock]
+    F --> J[Add New Items]
+    F --> K[Update Item Details]
+    F --> L[Generate Reports]
+    F --> M[Stock Adjustment]
+    
+    J --> N[Enter Item Details]
+    N --> O[Set Reorder Point]
+    O --> P[Save to Database]
+    P --> Q[Update Stock Count]
+    
+    K --> R[Select Item]
+    R --> S[Modify Details]
+    S --> T[Save Changes]
+    T --> U[Log Changes]
+    
+    M --> V[Select Items]
+    V --> W[Enter Adjustment Qty]
+    W --> X[Provide Reason]
+    X --> Y[Update Stock]
+    Y --> Z[Create Movement Record]
+    
+    %% Dispatch Officer Workflow
+    G --> AA[View Dispatch Queue]
+    G --> BB[Create New Dispatch]
+    G --> CC[Process Approvals]
+    G --> DD[Track Deliveries]
+    
+    BB --> EE[Enter Customer Details]
+    EE --> FF[Select Items]
+    FF --> GG{Check Stock}
+    GG -->|Insufficient| HH[Stock Alert]
+    GG -->|Available| II[Reserve Stock]
+    HH --> FF
+    
+    II --> JJ[Calculate Total]
+    JJ --> KK{Value > Threshold?}
+    KK -->|Yes| LL[Require Approval]
+    KK -->|No| MM[Auto Approve]
+    
+    LL --> NN[Send to Senior Officer]
+    NN --> OO{Approval Decision}
+    OO -->|Rejected| PP[Return to Queue]
+    OO -->|Approved| MM
+    PP --> AA
+    
+    MM --> QQ[Generate Dispatch Order]
+    QQ --> RR[Print Labels]
+    RR --> SS[Mark as Dispatched]
+    SS --> TT[Send Tracking Info]
+    
+    CC --> UU[Review Pending Orders]
+    UU --> VV{Approve/Reject}
+    VV -->|Approve| MM
+    VV -->|Reject| PP
+    
+    DD --> WW[Update Delivery Status]
+    WW --> XX{Delivered?}
+    XX -->|Yes| YY[Confirm Receipt]
+    XX -->|No| ZZ[Update Tracking]
+    YY --> AAA[Reduce Stock Count]
+    ZZ --> DD
+    
+    %% Collection Officer Workflow
+    H --> BBB[View Expected Goods]
+    H --> CCC[Process Receipts]
+    H --> DDD[Handle Returns]
+    H --> EEE[Quality Inspection]
+    
+    CCC --> FFF[Create Collection Order]
+    FFF --> GGG[Enter Supplier Details]
+    GGG --> HHH[List Expected Items]
+    HHH --> III[Physical Receipt Check]
+    
+    III --> JJJ{Items Match?}
+    JJJ -->|No| KKK[Log Discrepancy]
+    JJJ -->|Yes| LLL[Mark as Received]
+    KKK --> MMM[Contact Supplier]
+    MMM --> III
+    
+    LLL --> EEE
+    EEE --> NNN[Inspect Items]
+    NNN --> OOO{Quality OK?}
+    OOO -->|Fail| PPP[Reject Items]
+    OOO -->|Pass| QQQ[Accept Items]
+    
+    PPP --> RRR[Return to Supplier]
+    QQQ --> SSS[Update Inventory]
+    SSS --> TTT[Increase Stock Count]
+    TTT --> UUU[Create Movement Record]
+    
+    DDD --> VVV[Process Return Request]
+    VVV --> WWW[Verify Return Items]
+    WWW --> XXX{Items Valid?}
+    XXX -->|No| YYY[Reject Return]
+    XXX -->|Yes| ZZZ[Accept Return]
+    ZZZ --> AAAA[Update Stock]
+    AAAA --> BBBB[Issue Credit/Refund]
+    
+    %% Common System Processes
+    Q --> CCCC[Check Reorder Point]
+    TTT --> CCCC
+    CCCC --> DDDD{Below Reorder Level?}
+    DDDD -->|Yes| EEEE[Generate Alert]
+    DDDD -->|No| FFFF[Continue]
+    
+    EEEE --> GGGG[Notify Inventory Officer]
+    GGGG --> HHHH[Send Purchase Request]
+    
+    %% Reporting and Analytics
+    L --> IIII[Select Report Type]
+    IIII --> JJJJ[Stock Level Report]
+    IIII --> KKKK[Movement History]
+    IIII --> LLLL[Dispatch Analytics]
+    IIII --> MMMM[Collection Summary]
+    
+    JJJJ --> NNNN[Generate Report]
+    KKKK --> NNNN
+    LLLL --> NNNN
+    MMMM --> NNNN
+    NNNN --> OOOO[Display/Export]
+    
+    %% System Monitoring
+    FFFF --> PPPP[Log Activity]
+    UUU --> PPPP
+    Z --> PPPP
+    AAA --> PPPP
+    PPPP --> QQQQ[Update Dashboard]
+    
+    %% Logout Process
+    QQQQ --> RRRR[Logout Option]
+    OOOO --> RRRR
+    BBBB --> RRRR
+    TT --> RRRR
+    GGGG --> RRRR
+    RRRR --> SSSS[End Session]
+    SSSS --> A
+    
+    %% Error Handling
+    PPPP --> TTTT{System Error?}
+    TTTT -->|Yes| UUUU[Log Error]
+    TTTT -->|No| QQQQ
+    UUUU --> VVVV[Notify Admin]
+    VVVV --> WWWW[Show Error Message]
+    WWWW --> RRRR
+    
+    classDef inventoryClass fill:#e1f5fe,stroke:#0277bd,stroke-width:2px
+    classDef dispatchClass fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
+    classDef collectionClass fill:#e8f5e8,stroke:#388e3c,stroke-width:2px
+    classDef systemClass fill:#fff3e0,stroke:#f57c00,stroke-width:2px
+    classDef errorClass fill:#ffebee,stroke:#d32f2f,stroke-width:2px
+    
+    class F,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z inventoryClass
+    class G,AA,BB,CC,DD,EE,FF,GG,HH,II,JJ,KK,LL,MM,NN,OO,PP,QQ,RR,SS,TT,UU,VV,WW,XX,YY,ZZ,AAA dispatchClass
+    class H,BBB,CCC,DDD,EEE,FFF,GGG,HHH,III,JJJ,KKK,LLL,MMM,NNN,OOO,PPP,QQQ,RRR,SSS,TTT,UUU,VVV,WWW,XXX,YYY,ZZZ,AAAA,BBBB collectionClass
+    class A,B,C,D,E,CCCC,DDDD,EEEE,FFFF,GGGG,HHHH,IIII,JJJJ,KKKK,LLLL,MMMM,NNNN,OOOO,PPPP,QQQQ,RRRR,SSSS systemClass
+    class TTTT,UUUU,VVVV,WWWW errorClass
